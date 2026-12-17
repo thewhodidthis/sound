@@ -16,9 +16,9 @@
   "type": "module",
   "exports": {
     ".": "./main.js",
-    "fx": "./fx.js",
-    "inspector": "./inspector.js",
-    "synth": "./synth.js",
-    "trigger": "./trigger.js"
+    "./fx": "./fx.js",
+    "./inspector": "./inspector.js",
+    "./synth": "./synth.js",
+    "./trigger": "./trigger.js"
   }
 }

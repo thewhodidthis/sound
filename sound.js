@@ -91,7 +91,7 @@ var sound = (function(exports) {
   function fm(target) {
     const { context } = target
     const carrier = {
-      vco: new OscillatorNode(context),
+      vco: new OscillatorNode(context, { type: "square" }),
       vca: new GainNode(context),
     }
 
@@ -193,42 +193,41 @@ var sound = (function(exports) {
   }
 
   // Helps create and set off `AudioParam` ADSR envelopes.
-  function createTrigger(context = new AudioContext()) {
-    return function trigger(p) {
-      // Will also accept a `GainNode` argument.
-      const param = p instanceof AudioParam ? p : p?.gain
+  function trigger(target) {
+    // Will also accept a `GainNode` argument.
+    const { context } = target
+    const param = target instanceof AudioParam ? target : target?.gain
 
-      function on(target = 1, attack = 0.1, decay = 0.1, sustain = 1) {
-        const { currentTime } = p.context
+    function on(peak = 1, attack = 0.1, decay = 0.1, sustain = 1) {
+      const { currentTime } = context
 
-        param.cancelScheduledValues(0)
-        param.linearRampToValueAtTime(target, currentTime + attack)
-        param.linearRampToValueAtTime(target * sustain, currentTime + attack + decay)
+      param.cancelScheduledValues(0)
+      param.linearRampToValueAtTime(peak, currentTime + attack)
+      param.linearRampToValueAtTime(peak * sustain, currentTime + attack + decay)
 
-        return this
-      }
-
-      function off(target = 0, release = 0.5) {
-        const { currentTime } = p.context
-
-        param.cancelScheduledValues(0)
-        param.setValueAtTime(param.value, currentTime)
-        param.linearRampToValueAtTime(target, currentTime + release)
-
-        return this
-      }
-
-      return { on, off }
+      return this
     }
+
+    function off(peak = 0, release = 0.5) {
+      const { currentTime } = context
+
+      param.cancelScheduledValues(0)
+      param.setValueAtTime(param.value, currentTime)
+      param.linearRampToValueAtTime(peak, currentTime + release)
+
+      return this
+    }
+
+    return { on, off }
   }
 
   exports.createProcessor = createProcessor
   exports.createReverb = createReverb
-  exports.createTrigger = createTrigger
   exports.fm = fm
   exports.formant = formant
   exports.granular = granular
   exports.inspector = inspector
+  exports.trigger = trigger
 
   return exports
 })({})
